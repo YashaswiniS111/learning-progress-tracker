@@ -1,0 +1,15 @@
+.metadata/
+node_modules/
+target/
+dist/
+build/
+
+.env
+.env.*
+
+*.log
+
+.vscode/
+.idea/
+
+.DS_Store

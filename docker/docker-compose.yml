@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: lpt_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: yourpassword
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  spring-boot:
+    build: ../backend-spring
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/lpt_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: yourpassword
+
+  node-mongo:
+    build: ../backend-node
+    ports:
+      - "5000:5000"
+    environment:
+      MONGO_URI: mongodb+srv://<user>:<pass>@cluster0.xxxxx.mongodb.net/lpt_db
+
+  api-gateway:
+    build: ../api-gateway
+    ports:
+      - "8000:8000"
+    environment:
+      SPRING_BASE: http://spring-boot:8080
+      NODE_BASE: http://node-mongo:5000
+    depends_on:
+      - spring-boot
+      - node-mongo
+
+  frontend:
+    build: ../frontend
+    ports:
+      - "3000:80"
+
+volumes:
+  pgdata:
